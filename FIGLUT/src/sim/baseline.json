@@ -1,0 +1,37 @@
+{
+  "arch": {
+    "mu": 4,
+    "rows": 2,
+    "cols": 16,
+    "lanes": 32,
+    "slices": 4,
+    "token_tile": 32,
+    "key_pes_per_cycle": 1,
+    "issue_interval": 1,
+    "generator_latency": 1,
+    "row_hop_latency": 1,
+    "rac_latency": 1,
+    "output_words_per_cycle": 1,
+    "table_link_bits_per_cycle": 0,
+    "clock_mhz": 100.0,
+    "variant": "I"
+  },
+  "workload": {
+    "tokens": 32,
+    "channels": 64,
+    "k": 64,
+    "planes": 4,
+    "group_size": 128,
+    "mode": "bcq"
+  },
+  "memory": {
+    "feed": "dma",
+    "banks": 2,
+    "bytes_per_cycle": 16,
+    "burst_bytes": 64,
+    "burst_latency": 0,
+    "cfg_words_per_cycle": 1,
+    "input_bank_bytes": 0,
+    "psum_bytes": 0
+  }
+}

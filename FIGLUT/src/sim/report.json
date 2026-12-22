@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "config": {
+    "arch": {
+      "mu": 4,
+      "rows": 2,
+      "cols": 16,
+      "lanes": 32,
+      "slices": 4,
+      "token_tile": 32,
+      "key_pes_per_cycle": 1,
+      "issue_interval": 1,
+      "generator_latency": 1,
+      "row_hop_latency": 1,
+      "rac_latency": 1,
+      "output_words_per_cycle": 1,
+      "table_link_bits_per_cycle": 0,
+      "clock_mhz": 100.0,
+      "variant": "I"
+    },
+    "workload": {
+      "tokens": 32,
+      "channels": 64,
+      "k": 64,
+      "planes": 4,
+      "group_size": 128,
+      "mode": "bcq"
+    },
+    "memory": {
+      "feed": "dma",
+      "banks": 2,
+      "bytes_per_cycle": 16,
+      "burst_bytes": 64,
+      "burst_latency": 0,
+      "cfg_words_per_cycle": 1,
+      "input_bank_bytes": 0,
+      "psum_bytes": 0
+    }
+  },
+  "resources": {
+    "pes": 128,
+    "racs": 4096,
+    "generators": 64,
+    "physical_k": 64,
+    "physical_channels": 64,
+    "aligned_element_bits": 14,
+    "table_entry_bits": 16,
+    "array_psum_bits": 20,
+    "lut_entries_per_pe": 8,
+    "lut_table_bits_per_pe": 128,
+    "generator_adds_per_build": 14,
+    "generator_tree_adder_levels": 2,
+    "table_link_beats": 1,
+    "effective_issue_interval": 1,
+    "pe_table_storage_bits": 16384,
+    "input_payload_peak_per_bank_bytes": 7424,
+    "input_banks_reserved_bytes": 14848,
+    "active_psum_scratch_bytes": 8192,
+    "output_staging_peak_bytes": 8192
+  },
+  "schedule": {
+    "command_cycles": 2302,
+    "phases": {
+      "clear": 8,
+      "load_keys": 128,
+      "issue": 32,
+      "drain": 76,
+      "offset": 8,
+      "stream": 2048,
+      "finish": 1,
+      "observe_done": 1
+    },
+    "commands": 1,
+    "tiles": 1,
+    "trace": {
+      "command_classes": [
+        {
+          "command_class": {
+            "tokens": 32,
+            "channels": 64,
+            "k": 64,
+            "first": true,
+            "last": true,
+            "count": 1
+          },
+          "cycles_per_command": 2302,
+          "events": [
+            {
+              "phase": "clear",
+              "start": 0,
+              "stop": 8
+            },
+            {
+              "phase": "load_keys",
+              "start": 8,
+              "stop": 40,
+              "plane": 0
+            },
+            {
+              "phase": "issue",
+              "start": 40,
+              "stop": 48,
+              "plane": 0,
+              "groups": 8,
+              "group_interval": 1,
+              "table_link_beats": 1,
+              "last_group_tokens": 4,
+              "last_issue_cycle": 47
+            },
+            {
+              "phase": "drain",
+              "start": 48,
+              "stop": 67,
+              "plane": 0,
+              "last_retire_cycle": 66
+            },
+            {
+              "phase": "load_keys",
+              "start": 67,
+              "stop": 99,
+              "plane": 1
+            },
+            {
+              "phase": "issue",
+              "start": 99,
+              "stop": 107,
+              "plane": 1,
+              "groups": 8,
+              "group_interval": 1,
+              "table_link_beats": 1,
+              "last_group_tokens": 4,
+              "last_issue_cycle": 106
+            },
+            {
+              "phase": "drain",
+              "start": 107,
+              "stop": 126,
+              "plane": 1,
+              "last_retire_cycle": 125
+            },
+            {
+              "phase": "load_keys",
+              "start": 126,
+              "stop": 158,
+              "plane": 2
+            },
+            {
+              "phase": "issue",
+              "start": 158,
+              "stop": 166,
+              "plane": 2,
+              "groups": 8,
+              "group_interval": 1,
+              "table_link_beats": 1,
+              "last_group_tokens": 4,
+              "last_issue_cycle": 165
+            },
+            {
+              "phase": "drain",
+              "start": 166,
+              "stop": 185,
+              "plane": 2,
+              "last_retire_cycle": 184
+            },
+            {
+              "phase": "load_keys",
+              "start": 185,
+              "stop": 217,
+              "plane": 3
+            },
+            {
+              "phase": "issue",
+              "start": 217,
+              "stop": 225,
+              "plane": 3,
+              "groups": 8,
+              "group_interval": 1,
+              "table_link_beats": 1,
+              "last_group_tokens": 4,
+              "last_issue_cycle": 224
+            },
+            {
+              "phase": "drain",
+              "start": 225,
+              "stop": 244,
+              "plane": 3,
+              "last_retire_cycle": 243
+            },
+            {
+              "phase": "offset",
+              "start": 244,
+              "stop": 252
+            },
+            {
+              "phase": "stream",
+              "start": 252,
+              "stop": 2300
+            },
+            {
+              "phase": "finish",
+              "start": 2300,
+              "stop": 2301
+            },
+            {
+              "phase": "observe_done",
+              "start": 2301,
+              "stop": 2302
+            }
+          ],
+          "activity_per_command": {
+            "operations": {
+              "dense_equivalent_macs": 131072,
+              "prealign_exponent_reductions": 128,
+              "prealign_values": 8192,
+              "fp16_to_fp32_values": 0,
+              "lut_builds": 2048,
+              "lut_builds_with_valid_k": 2048,
+              "lut_entries_generated": 16384,
+              "lut_generator_adds": 28672,
+              "rac_lookups_useful": 131072,
+              "rac_lookups_issued": 131072,
+              "rac_slots": 131072,
+              "half_table_sign_select_uses": 131072,
+              "rac_accum_add_sub": 131072,
+              "xsum_column_adds": 4096,
+              "plane_scale_multiplies": 8192,
+              "offset_scale_multiplies": 2048,
+              "psum_fp32_adds": 10240,
+              "integer_sum_to_fp32_uses": 10240
+            },
+            "cfg_writes": {
+              "act": 2048,
+              "keys": 4096,
+              "alpha": 256,
+              "z": 64,
+              "total": 6464
+            },
+            "dram_bytes": {
+              "act": 4096,
+              "keys": 2048,
+              "alpha": 1024,
+              "z": 256,
+              "output": 8192,
+              "read": 7424,
+              "write": 8192
+            },
+            "tile_buffer": {
+              "act_row_reads": 128,
+              "act_read_bits": 131072,
+              "act_valid_elements_read": 8192,
+              "key_vector_load_slots": 128,
+              "key_vector_reads": 128,
+              "key_read_bits": 16384,
+              "zero_key_vectors_injected": 0,
+              "alpha_vector_fetches": 4,
+              "alpha_fetch_bits": 8192,
+              "z_vector_fetches": 1,
+              "z_fetch_bits": 2048
+            },
+            "interconnect_bits": {
+              "key_broadcast_source": 16384,
+              "key_broadcast_delivered": 65536,
+              "activation_skew_register_hops": 860160,
+              "generator_to_first_row": 262144,
+              "tables_between_rows": 262144,
+              "lane_psums_between_cols": 2457600,
+              "xsum_between_cols": 76800,
+              "lane_psums_last_col_to_retire": 163840
+            },
+            "local_storage": {
+              "pe_key_register_writes": 16384,
+              "pe_key_operand_uses": 131072,
+              "pe_table_captures": 4096,
+              "pe_table_write_bits": 524288,
+              "pe_table_word_reads": 131072,
+              "pe_table_xsum_operand_uses": 4096,
+              "pe_lane_sum_register_writes": 131072,
+              "xsum_register_writes": 4096,
+              "offset_sum_word_writes": 32,
+              "offset_sum_word_broadcasts": 32,
+              "exponent_word_writes": 128,
+              "psum_clear_words": 2048,
+              "psum_update_word_reads": 10240,
+              "psum_update_word_writes": 10240,
+              "psum_output_word_reads": 2048
+            }
+          }
+        }
+      ],
+      "memory_timeline": [
+        {
+          "descriptor": 0,
+          "bank": 0,
+          "token_start": 0,
+          "channel_start": 0,
+          "k_start": 0,
+          "quantization_group": 0,
+          "tokens": 32,
+          "channels": 64,
+          "k": 64,
+          "first": true,
+          "last": true,
+          "input": [
+            0,
+            464
+          ],
+          "command": [
+            464,
+            2766
+          ],
+          "output_flush": [
+            2766,
+            3278
+          ]
+        }
+      ],
+      "descriptors_shown": 1,
+      "descriptors_total": 1
+    }
+  },
+  "activity": {
+    "operations": {
+      "dense_equivalent_macs": 131072,
+      "prealign_exponent_reductions": 128,
+      "prealign_values": 8192,
+      "fp16_to_fp32_values": 0,
+      "lut_builds": 2048,
+      "lut_builds_with_valid_k": 2048,
+      "lut_entries_generated": 16384,
+      "lut_generator_adds": 28672,
+      "rac_lookups_useful": 131072,
+      "rac_lookups_issued": 131072,
+      "rac_slots": 131072,
+      "half_table_sign_select_uses": 131072,
+      "rac_accum_add_sub": 131072,
+      "xsum_column_adds": 4096,
+      "plane_scale_multiplies": 8192,
+      "offset_scale_multiplies": 2048,
+      "psum_fp32_adds": 10240,
+      "integer_sum_to_fp32_uses": 10240
+    },
+    "cfg_writes": {
+      "act": 2048,
+      "keys": 4096,
+      "alpha": 256,
+      "z": 64,
+      "total": 6464
+    },
+    "dram_bytes": {
+      "act": 4096,
+      "keys": 2048,
+      "alpha": 1024,
+      "z": 256,
+      "output": 8192,
+      "read": 7424,
+      "write": 8192
+    },
+    "tile_buffer": {
+      "act_row_reads": 128,
+      "act_read_bits": 131072,
+      "act_valid_elements_read": 8192,
+      "key_vector_load_slots": 128,
+      "key_vector_reads": 128,
+      "key_read_bits": 16384,
+      "zero_key_vectors_injected": 0,
+      "alpha_vector_fetches": 4,
+      "alpha_fetch_bits": 8192,
+      "z_vector_fetches": 1,
+      "z_fetch_bits": 2048
+    },
+    "interconnect_bits": {
+      "key_broadcast_source": 16384,
+      "key_broadcast_delivered": 65536,
+      "activation_skew_register_hops": 860160,
+      "generator_to_first_row": 262144,
+      "tables_between_rows": 262144,
+      "lane_psums_between_cols": 2457600,
+      "xsum_between_cols": 76800,
+      "lane_psums_last_col_to_retire": 163840
+    },
+    "local_storage": {
+      "pe_key_register_writes": 16384,
+      "pe_key_operand_uses": 131072,
+      "pe_table_captures": 4096,
+      "pe_table_write_bits": 524288,
+      "pe_table_word_reads": 131072,
+      "pe_table_xsum_operand_uses": 4096,
+      "pe_lane_sum_register_writes": 131072,
+      "xsum_register_writes": 4096,
+      "offset_sum_word_writes": 32,
+      "offset_sum_word_broadcasts": 32,
+      "exponent_word_writes": 128,
+      "psum_clear_words": 2048,
+      "psum_update_word_reads": 10240,
+      "psum_update_word_writes": 10240,
+      "psum_output_word_reads": 2048
+    }
+  },
+  "timing": {
+    "cfg_cycles": 6464,
+    "dma_read_bursts": 116,
+    "dma_write_bursts": 128,
+    "dma_read_bus_bytes": 7424,
+    "dma_write_bus_bytes": 8192,
+    "dma_read_cycles": 464,
+    "dma_write_cycles": 512,
+    "input_service_cycles": 464,
+    "output_service_cycles": 512,
+    "read_compute_overlap_cycles": 0,
+    "exposed_input_cycles": 464,
+    "system_cycles": 3278,
+    "command_cycles": 2302,
+    "core_cycles_without_stream": 254,
+    "command_latency_us": 23.02,
+    "latency_us": 32.78,
+    "dense_equivalent_ops": 262144,
+    "effective_tops": 0.007997071384990848,
+    "command_effective_tops": 0.0113876629018245
+  },
+  "utilization": {
+    "issue_slot_fraction": 1.0,
+    "useful_given_issued_fraction": 1.0,
+    "command_rac_fraction": 0.013900955690703735,
+    "system_rac_fraction": 0.009762050030506406,
+    "k_packing_fraction": 1.0
+  }
+}
