@@ -15,9 +15,6 @@
 
 namespace lut_sim {
 
-// ============================================================================
-// 基础枚举与工具函数
-// ============================================================================
 
 enum class DataType {
     INT8,
@@ -38,8 +35,8 @@ inline std::string to_string(DataType dt) {
 
 enum class LUTMappingType {
     MAP_01,   // {0, 1}
-    MAP_11,   // {-1, +1}  (FIGLUT / BCQ)
-    MAP_101   // {-1, 0, +1} (BitNet b1.58 / Ternary LUT)
+    MAP_11,   // {-1, +1}
+    MAP_101   // {-1, 0, +1}
 };
 
 inline std::string to_string(LUTMappingType mt) {
@@ -61,10 +58,6 @@ inline uint32_t ceil_log2_u32(uint32_t v) {
     }
     return bits;
 }
-
-// ============================================================================
-// 工艺与单元代价参数 (对齐 ISPASS 2026 Eq. 9 & FIGLUT 28nm 参数)
-// ============================================================================
 
 struct TechAreaParams {
     std::string tech_name = "TSMC_16nm";
