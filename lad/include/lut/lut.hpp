@@ -41,9 +41,9 @@ enum class LUTMappingType {
 
 inline std::string to_string(LUTMappingType mt) {
     switch (mt) {
-        case LUTMappingType::MAP_01:  return "{0, 1}";
-        case LUTMappingType::MAP_11:  return "{-1, +1}";
-        case LUTMappingType::MAP_101: return "{-1, 0, +1}";
+        case LUTMappingType::MAP_01:  return "{0, 1} Mapping";
+        case LUTMappingType::MAP_11:  return "{-1, +1} Mapping";
+        case LUTMappingType::MAP_101: return "{-1, 0, +1} Mapping";
     }
     return "UNKNOWN";
 }
@@ -104,9 +104,7 @@ struct TechAreaParams {
     }
 };
 
-// ============================================================================
-// 单个 LUT 配置与性能指标结构体
-// ============================================================================
+// LUT Config
 
 struct LUTConfig {
     uint32_t mu = 3;                      // 组大小 (group size)
