@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LUT01_HPP
+#define LUT01_HPP
 
 #include "lut/lut.hpp"
 
@@ -127,3 +128,5 @@ private:
 };
 
 } // namespace lut_sim
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef LUT_HPP
+#define LUT_HPP
 
 #include <algorithm>
 #include <cmath>
@@ -655,3 +656,5 @@ private:
 };
 
 } // namespace lut_sim
+
+#endif
