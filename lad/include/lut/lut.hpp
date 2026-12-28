@@ -61,20 +61,21 @@ inline uint32_t ceil_log2_u32(uint32_t v) {
 
 struct TechAreaParams {
     std::string tech_name = "TSMC_16nm";
-    double a_add_um2 = 130.0;   // 单个标量加法器面积 (um^2)
-    double a_mux_um2 = 2.2;     // 字宽 2-to-1 MUX 面积 (um^2)
-    double a_inv_um2 = 0.15;    // 符号翻转逻辑面积 (um^2)
-    double a_reg_um2 = 15.0;    // 字宽寄存器面积 (um^2)
-    double gamma     = 1.5;     // 全局综合修正系数 (ISPASS 2026 Fig. 6)
-    double freq_mhz  = 500.0;   // 目标时钟频率 (MHz)
+    double a_add_um2 = 130.0;   // one adder area (um^2)
+    double a_mux_um2 = 2.2;     // one 2-to-1 MUX area (um^2)
+    double a_inv_um2 = 0.15;    // one logical_INV area (um^2)
+    double a_reg_um2 = 15.0;    // one REG area (um^2)
+    double gamma     = 1.5;     // correction factor (ISPASS 2026 Fig. 6)
+    double freq_mhz  = 500.0;   // frequency (MHz)
 
-    // ISPASS 2026 TSMC 16nm FP16 校准参数 (500 MHz, gamma = 1.5)
+    // ISPASS 2026 TSMC 16nm FP16 correction factor (500 MHz, gamma = 1.5)
     static TechAreaParams tsmc16nm_fp16() {
         return {"TSMC_16nm_FP16", 130.0, 2.2, 0.15, 15.0, 1.5, 500.0};
     }
 
-    // ISPASS 2026 TSMC 16nm INT8 校准参数 (500 MHz, gamma = 0.55)
-    // 注意：INT8 补码取反开销相对更大，使得 a_inv 占比高于 FP16
+    // ISPASS 2026 TSMC 16nm INT8 correction factor (500 MHz, gamma = 0.55)
+    // note: The overhead of bitwise inversion for INT8 two's complement values ​​is relatively higher, 
+    // which results in a_inv accounting for a larger proportion compared to FP16.
     static TechAreaParams tsmc16nm_int8() {
         return {"TSMC_16nm_INT8", 36.0, 1.5, 2.3, 7.5, 0.55, 500.0};
     }
