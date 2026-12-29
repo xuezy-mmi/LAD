@@ -65,12 +65,13 @@ struct ModelConfig {
     std::string name        = "LLaMA-3-8B";
     int64_t num_layers      = 32;
     int64_t hidden_dim      = 4096;   // D
+    // GQA config
     int64_t num_q_heads     = 32;     // H_q
-    int64_t num_kv_heads    = 8;      // GQA group 数: 1 = MQA, num_q_heads = MHA
-    int64_t head_dim        = 0;      // 若为 0，则自动取 hidden_dim / num_q_heads
+    int64_t num_kv_heads    = 8;      // KV group num: 1 = MQA, num_q_heads = MHA
+    int64_t head_dim        = 0;      // if head_dim = 0, default set head_dim = hidden_dim / num_q_heads
     int64_t intermediate_dim = 14336; // D_ff
     int64_t vocab_size      = 128256; // V
-    bool    is_swiglu       = true;   // true: Gate+Up+Down (3矩阵); false: Up+Down (2矩阵)
+    bool    is_swiglu       = true;   // true: Gate+Up+Down (3 matrix); false: Up+Down (2 matrix)
     bool    include_lm_head = true;
 
     int64_t resolved_head_dim() const {
@@ -108,15 +109,17 @@ struct WorkloadConfig {
 };
 
 // ============================================================
-// 2. 统计容器
+// 2. Statistics Container
 // ============================================================
 
 struct PhaseStats {
-    // 按 "精度-形态" 归类，如 "FP8-INT4 GEMM", "FP8-FP4 GEMV", "Others"
+    // Categorized by "precision-precision OP" 
+    // e.g., "FP8-INT4 GEMM", "FP8-FP4 GEMV", "Others"
     std::map<std::string, double> by_precision_op;
-    // 按具体算子归类，如 "QKV_Proj", "FFN_GateUpDown", "Attn_QKT", "Others"
+    // Categorized by "OP" 
+    // e.g., "QKV_Proj", "FFN_GateUpDown", "Attn_QKT", "Others"
     std::map<std::string, double> by_operator;
-    // Others 内部明细
+    // Others details
     std::map<std::string, double> others_detail;
 
     double total_ops = 0.0;
@@ -151,7 +154,7 @@ struct AnalysisResult {
 };
 
 // ============================================================
-// 3. 核心分析器
+// 3. Core Analysis
 // ============================================================
 
 class LLMComputeAnalyzer {
