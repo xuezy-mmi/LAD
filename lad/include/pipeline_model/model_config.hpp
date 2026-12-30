@@ -1,5 +1,5 @@
-#ifndef MODEL_CONFIG_HPP
-#define MODEL_CONFIG_HPP
+#ifndef MODEL_CONFIG_HPP_
+#define MODEL_CONFIG_HPP_
 
 #include <algorithm>
 #include <cmath>
@@ -10,7 +10,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
+#include <memory>
 
 namespace pipeline_model {
 
@@ -21,7 +23,7 @@ enum class DType {
     MXFP
 };
 
-std::string format_dtype(DType dt, int bits) {
+inline std::string format_dtype(DType dt, int bits) {
     switch (dt) {
         case DType::FP:   return "FP" + std::to_string(bits);
         case DType::INT:  return "INT" + std::to_string(bits);
@@ -30,33 +32,85 @@ std::string format_dtype(DType dt, int bits) {
     return "UNKNOWN";
 }
 
-struct QuantConfig {
+
+class QuantConfig {
+protected:
     // WaAbKVc config
-    DType w_dtype  = DType::INT;  int w_bits  = 4;  // a: Weight
-    DType a_dtype  = DType::FP;   int a_bits  = 8;  // b: Activation
-    DType kv_dtype = DType::FP;   int kv_bits = 4;  // c: KV Cache
+    DType w_dtype_;
+    int   w_bits_; // a: Weight
+    DType a_dtype_;
+    int   a_bits_; // b: Activation
+    DType kv_dtype_;
+    int   kv_bits_; // c: KV Cache
 
     // LM Head precision config (default(false) FP16; if true, follow WaAb)
-    bool  quantize_lm_head = false;
-    DType lm_head_dtype    = DType::FP;
-    int   lm_head_bits     = 16;
+    bool  quantize_lm_head_;
+    DType lm_head_dtype_;
+    int   lm_head_bits_;
 
     // hardware execution 
-    bool prefill_attn_uses_kv_quant  = true;   // true: Prefill Attn 计为 Ab-KVc; false: 计为 Ab-Ab
-    bool group_gqa_as_gemm           = false;  // true: Decode GQA/MQA (g_q > 1) 视作 GEMM; false: 视作 GEMV
-    bool causal_mask_skip            = true;   // true: Prefill Attn compute the lower triangle (FlashAttention)
-    bool include_quant_ops_in_others = true;   // true: Categorize online quantization/dequantization under "others"
+    bool  prefill_attn_uses_kv_quant_;  // true: Prefill Attn 计为 Ab-KVc; false: 计为 Ab-Ab
+    bool  group_gqa_as_gemm_;           // true: Decode GQA/MQA (g_q > 1) 视作 GEMM; false: 视作 GEMV
+    bool  causal_mask_skip_;            // true: Prefill Attn compute the lower triangle (FlashAttention)
+    bool  include_quant_ops_in_others_; // true: Categorize online quantization/dequantization under "others"
 
-    std::string w_str()  const { return format_dtype(w_dtype, w_bits); }
-    std::string a_str()  const { return format_dtype(a_dtype, a_bits); }
-    std::string kv_str() const { return format_dtype(kv_dtype, kv_bits); }
-    std::string lm_str() const { return format_dtype(lm_head_dtype, lm_head_bits); }
+    public:
+    explicit QuantConfig(
+        DType w_dtype = DType::INT, int w_bits = 4,
+        DType a_dtype = DType::FP,  int a_bits = 8,
+        DType kv_dtype = DType::FP, int kv_bits = 4,
+        bool  quantize_lm_head = false,
+        DType lm_head_dtype = DType::FP, int lm_head_bits = 16,
+        bool  prefill_attn_uses_kv_quant = true,
+        bool  group_gqa_as_gemm = false,
+        bool  causal_mask_skip = true,
+        bool  include_quant_ops_in_others = true
+    )
+        : w_dtype_(w_dtype), w_bits_(w_bits),
+          a_dtype_(a_dtype), a_bits_(a_bits),
+          kv_dtype_(kv_dtype), kv_bits_(kv_bits),
+          quantize_lm_head_(quantize_lm_head),
+          lm_head_dtype_(lm_head_dtype), lm_head_bits_(lm_head_bits),
+          prefill_attn_uses_kv_quant_(prefill_attn_uses_kv_quant),
+          group_gqa_as_gemm_(group_gqa_as_gemm),
+          causal_mask_skip_(causal_mask_skip),
+          include_quant_ops_in_others_(include_quant_ops_in_others) {
+        validate();
+    }
+
+    virtual ~QuantConfig() = default;
+
+    void validate() const {
+        if (w_bits_ <= 0 || a_bits_ <= 0 || kv_bits_ <= 0 || lm_head_bits_ <= 0) {
+            throw std::invalid_argument("Quantization bit-widths must be positive.");
+        }
+    }
+
+    DType w_dtype()  const { return w_dtype_; }
+    int   w_bits()   const { return w_bits_; }
+    DType a_dtype()  const { return a_dtype_; }
+    int   a_bits()   const { return a_bits_; }
+    DType kv_dtype() const { return kv_dtype_; }
+    int   kv_bits()  const { return kv_bits_; }
+
+    bool  quantize_lm_head()            const { return quantize_lm_head_; }
+    DType lm_head_dtype()               const { return lm_head_dtype_; }
+    int   lm_head_bits()                const { return lm_head_bits_; }
+    bool  prefill_attn_uses_kv_quant()  const { return prefill_attn_uses_kv_quant_; }
+    bool  group_gqa_as_gemm()           const { return group_gqa_as_gemm_; }
+    bool  causal_mask_skip()            const { return causal_mask_skip_; }
+    bool  include_quant_ops_in_others() const { return include_quant_ops_in_others_; }
+
+    std::string w_str()  const { return format_dtype(w_dtype_, w_bits_); }
+    std::string a_str()  const { return format_dtype(a_dtype_, a_bits_); }
+    std::string kv_str() const { return format_dtype(kv_dtype_, kv_bits_); }
+    std::string lm_str() const { return format_dtype(lm_head_dtype_, lm_head_bits_); }
 
     std::string summary() const {
         std::ostringstream oss;
-        oss << "W" << w_bits << "(" << w_str() << ")"
-            << " A" << a_bits << "(" << a_str() << ")"
-            << " KV" << kv_bits << "(" << kv_str() << ")";
+        oss << "W" << w_bits_ << "(" << w_str() << ")"
+            << " A" << a_bits_ << "(" << a_str() << ")"
+            << " KV" << kv_bits_ << "(" << kv_str() << ")";
         return oss.str();
     }
 };
@@ -64,14 +118,14 @@ struct QuantConfig {
 struct ModelConfig {
     std::string name        = "LLaMA-3-8B";
     int64_t num_layers      = 32;
-    int64_t hidden_dim      = 4096;   // D
-    // GQA config
-    int64_t num_q_heads     = 32;     // H_q
-    int64_t num_kv_heads    = 8;      // KV group num: 1 = MQA, num_q_heads = MHA
-    int64_t head_dim        = 0;      // if head_dim = 0, default set head_dim = hidden_dim / num_q_heads
-    int64_t intermediate_dim = 14336; // D_ff
-    int64_t vocab_size      = 128256; // V
-    bool    is_swiglu       = true;   // true: Gate+Up+Down (3 matrix); false: Up+Down (2 matrix)
+    int64_t hidden_dim      = 4096;   
+    
+    int64_t num_q_heads     = 32;     
+    int64_t num_kv_heads    = 8;      
+    int64_t head_dim        = 0;      
+    int64_t intermediate_dim = 14336; 
+    int64_t vocab_size      = 128256; 
+    bool    is_swiglu       = true;   
     bool    include_lm_head = true;
 
     int64_t resolved_head_dim() const {
@@ -95,6 +149,92 @@ struct ModelConfig {
         if (head_dim == 0 && (hidden_dim % num_q_heads != 0)) {
             throw std::invalid_argument("hidden_dim must be divisible by num_q_heads when head_dim=0.");
         }
+    }
+};
+
+class ModelConfig {
+protected:
+    std::string name_;
+    int64_t     num_layers_;
+    int64_t     hidden_dim_;    // D
+    // GQA config
+    int64_t     num_q_heads_;   // H_q
+    int64_t     num_kv_heads_;  // KV group num: 1 = MQA, num_q_heads = MHA
+    int64_t     head_dim_;      // if head_dim = 0, default set head_dim = hidden_dim / num_q_heads
+    int64_t     intermediate_dim_;  // D_ff
+    int64_t     vocab_size_;    // V
+    bool        is_swiglu_;     // true: Gate+Up+Down (3 matrix); false: Up+Down (2 matrix)
+    bool        include_lm_head_;
+
+public:
+    explicit ModelConfig(
+        std::string name = "LLaMA-3-8B",
+        int64_t num_layers = 32,
+        int64_t hidden_dim = 4096,
+        int64_t num_q_heads = 32,
+        int64_t num_kv_heads = 8,
+        int64_t head_dim = 0,
+        int64_t intermediate_dim = 14336,
+        int64_t vocab_size = 128256,
+        bool    is_swiglu = true,
+        bool    include_lm_head = true
+    )
+        : name_(std::move(name)),
+          num_layers_(num_layers),
+          hidden_dim_(hidden_dim),
+          num_q_heads_(num_q_heads),
+          num_kv_heads_(num_kv_heads),
+          head_dim_(head_dim),
+          intermediate_dim_(intermediate_dim),
+          vocab_size_(vocab_size),
+          is_swiglu_(is_swiglu),
+          include_lm_head_(include_lm_head) {
+        validate();
+    }
+
+    virtual ~ModelConfig() = default;
+
+    void validate() const {
+        if (num_layers_ <= 0 || hidden_dim_ <= 0 || num_q_heads_ <= 0 ||
+            num_kv_heads_ <= 0 || intermediate_dim_ <= 0) {
+            throw std::invalid_argument("Model dimensions must be positive.");
+        }
+        if (num_q_heads_ % num_kv_heads_ != 0) {
+            throw std::invalid_argument("num_q_heads must be divisible by num_kv_heads.");
+        }
+        if (head_dim_ == 0 && (hidden_dim_ % num_q_heads_ != 0)) {
+            throw std::invalid_argument("hidden_dim must be divisible by num_q_heads when head_dim=0.");
+        }
+        if (head_dim_ < 0 || vocab_size_ < 0) {
+            throw std::invalid_argument("head_dim and vocab_size cannot be negative.");
+        }
+    }
+
+    // Getters
+    const std::string& name()             const { return name_; }
+    int64_t            num_layers()       const { return num_layers_; }
+    int64_t            hidden_dim()       const { return hidden_dim_; }
+    int64_t            num_q_heads()      const { return num_q_heads_; }
+    int64_t            num_kv_heads()     const { return num_kv_heads_; }
+    int64_t            head_dim()         const { return head_dim_; }
+    int64_t            intermediate_dim() const { return intermediate_dim_; }
+    int64_t            vocab_size()       const { return vocab_size_; }
+    bool               is_swiglu()        const { return is_swiglu_; }
+    bool               include_lm_head()  const { return include_lm_head_; }
+
+    int64_t resolved_head_dim() const {
+        return (head_dim_ > 0) ? head_dim_ : (hidden_dim_ / num_q_heads_);
+    }
+
+    std::string attn_type() const {
+        if (num_kv_heads_ == 1) {
+            return "MQA (group=1)";
+        }
+        if (num_kv_heads_ == num_q_heads_) {
+            return "MHA (group=" + std::to_string(num_kv_heads_) + ")";
+        }
+        return "GQA (kv_groups=" + std::to_string(num_kv_heads_) +
+               ", q_per_kv=" + std::to_string(num_q_heads_ / num_kv_heads_) + ")";
     }
 };
 
